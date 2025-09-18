@@ -168,10 +168,11 @@ def get_dashboard_top_diseases():
         db.session.query(
             HealthRecord.disease_id,
             func.count(HealthRecord.id).label('count'),
-            Disease.disease_name
+            Disease.disease_name,
+            Disease.disease_label
         )
         .join(Disease, HealthRecord.disease_id == Disease.id)
-        .group_by(HealthRecord.disease_id, Disease.disease_name)
+        .group_by(HealthRecord.disease_id, Disease.disease_name, Disease.disease_label)
         .order_by(func.count(HealthRecord.id).desc())
         .limit(limit)
         .all()
@@ -180,6 +181,7 @@ def get_dashboard_top_diseases():
         {
             'disease_id': r.disease_id,
             'disease_name': r.disease_name,
+            'disease_label': r.disease_label,
             'count': r.count
         }
         for r in results
@@ -202,12 +204,13 @@ def get_dashboard_top_diseases_by_division():
             EmployeeAssignment.division,
             HealthRecord.disease_id,
             func.count(HealthRecord.id).label('count'),
-            Disease.disease_name
+            Disease.disease_name,
+            Disease.disease_label
         )
         .join(Employee, Employee.id == EmployeeAssignment.employee_id)
         .join(HealthRecord, HealthRecord.employee_id == Employee.id)
         .join(Disease, HealthRecord.disease_id == Disease.id)
-        .group_by(EmployeeAssignment.division, HealthRecord.disease_id, Disease.disease_name)
+        .group_by(EmployeeAssignment.division, HealthRecord.disease_id, Disease.disease_name, Disease.disease_label)
         .order_by(EmployeeAssignment.division, func.count(HealthRecord.id).desc())
         .all()
     )
@@ -218,6 +221,7 @@ def get_dashboard_top_diseases_by_division():
         division_dict[r.division].append({
             'disease_id': r.disease_id,
             'disease_name': r.disease_name,
+            'disease_label': r.disease_label,
             'count': r.count
         })
 
