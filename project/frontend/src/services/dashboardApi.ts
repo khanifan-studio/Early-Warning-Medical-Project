@@ -1,6 +1,6 @@
 import { api } from "./http";
 
-/* ---------- Top Diseases ---------- */
+// Top Diseases
 export interface TopDisease {
     disease_id: number;
     disease_name: string;
@@ -14,7 +14,7 @@ export async function fetchTopDiseases(limit = 10): Promise<TopDisease[]> {
     return data;
 }
 
-/* ---------- Dashboard Weather (baru) ---------- */
+// Dashboard Weather
 export interface DashboardWeather {
     work_location?: { id: number } | null;
     weather?:
@@ -39,7 +39,7 @@ export async function fetchDashboardWeather(): Promise<DashboardWeather> {
     return data;
 }
 
-/* ---------- Fallback global (/weather & /air_quality) ---------- */
+// Fallback global (/weather & /air_quality)
 export interface WeatherRow {
     id: number;
     work_location_id: number;
@@ -79,7 +79,7 @@ export async function fetchLatestAirQualityGlobal(): Promise<AirQualityRow | nul
     return sorted[0] ?? null;
 }
 
-/* ---------- Work Locations (field baru) ---------- */
+// Work Locations (field baru)
 export interface WorkLocation {
     id: number;
   location_name: string;
@@ -92,7 +92,7 @@ export async function fetchWorkLocations(): Promise<WorkLocation[]> {
   return data;
 }
 
-// ===== Divisions & Top Diseases by Division =====
+// Divisions & Top Diseases by Division 
 export interface DivisionItem {
   division: string | null;
 }
@@ -101,6 +101,7 @@ export interface DivisionTopDisease {
   disease_id: number;
   disease_name: string;
   count: number;
+  disease_label?: string | null;
 }
 
 export interface DivisionBucket {
@@ -108,7 +109,7 @@ export interface DivisionBucket {
   top_diseases: DivisionTopDisease[];
 }
 
-/** GET /divisions -> array of { division } */
+//GET /divisions -> array of { division }
 export async function fetchDivisions(): Promise<string[]> {
   const { data } = await api.get<DivisionItem[]>("/divisions");
   // ambil hanya yang ada nilainya dan unik
@@ -122,7 +123,7 @@ export async function fetchDivisions(): Promise<string[]> {
   return uniq;
 }
 
-/** GET /dashboard_top_diseases_by_division?limit=5 -> array bucket */
+// GET /dashboard_top_diseases_by_division -> array bucket
 export async function fetchTopDiseasesByDivision(limit = 5): Promise<DivisionBucket[]> {
   const { data } = await api.get<DivisionBucket[]>("/dashboard_top_diseases_by_division", {
     params: { limit },
