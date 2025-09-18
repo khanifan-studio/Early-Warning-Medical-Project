@@ -20,6 +20,7 @@ class Disease(db.Model):
     __tablename__ = 'diseases'
     id = db.Column(db.Integer, primary_key=True)
     disease_name = db.Column(db.String(255), nullable=False, unique=True)
+    disease_label = db.Column(db.String(16))
 
 class User(db.Model):
     __tablename__ = 'users'
