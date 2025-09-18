@@ -5,7 +5,7 @@ import {
   type RiskStatus,
 } from "../services/earlyWarningApi";
 
-// ===== helpers =====
+// helpers
 function segClass(s: RiskStatus): string {
   if (!s) return "bg-gray-300";
   if (s === "aman") return "bg-green-500";
