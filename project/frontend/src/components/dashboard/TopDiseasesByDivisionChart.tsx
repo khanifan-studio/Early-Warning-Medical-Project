@@ -170,13 +170,13 @@ const TopDiseasesByDivisionChart: React.FC<Props> = ({ limit = 5, height = 320 }
     }`;
 
   return (
-    <div className="rounded-xl bg-white shadow-sm ring-1 ring-black/5 p-4 w-full h-full flex flex-col">
-      <div className="flex items-center justify-between gap-2 mb-3">
+    <div className="rounded-xl bg-white shadow-sm ring-1 ring-black/5 p-4 w-full h-full flex flex-col min-w-0">
+      <div className="flex items-center justify-between gap-2 mb-3 min-w-0 flex-wrap">
         <h2 className="text-lg sm:text-xl font-semibold tracking-wide">
           {mode === "pak" ? "Top 5 PAK by Division" : "Top 5 Diseases by Division"}
         </h2>
 
-        <div className="flex items-center gap-3">
+  <div className="flex items-center gap-3 min-w-0">
           {/* Switch All / PAK — dirapatkan dengan gap-1 */}
           <div className="flex gap-1">
             <button className={btnCls(mode === "all")} onClick={() => setMode("all")}>
@@ -188,10 +188,10 @@ const TopDiseasesByDivisionChart: React.FC<Props> = ({ limit = 5, height = 320 }
           </div>
 
           {/* Dropdown Division */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0 max-w-full">
             <label className="text-xs text-gray-600">Division</label>
             <select
-              className="text-sm border rounded-md px-2 py-1 bg-white"
+              className="text-sm border rounded-md px-2 py-1 bg-white w-full min-w-0 max-w-xs sm:max-w-sm md:max-w-md truncate"
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
             >
