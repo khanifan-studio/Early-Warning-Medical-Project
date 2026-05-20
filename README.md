@@ -1,58 +1,117 @@
-# Early-Warning-Medical-Project
-This project build at PT Salam Pacific Indonesia Lines, as a team we do this project to make a system that can be use for practical early warning on the field.
+# Early Warning Medical Project
 
-## Panduan Setup dan Penggunaan
+The **Early Warning Medical Project** was developed for PT Salam Pacific Indonesia Lines (SPIL). It is a health monitoring and prediction platform designed to provide practical early warnings in the field by integrating employee health record trends with local weather and air quality conditions.
 
-### Setup Awal
-1. Backend (Flask): Lakukan setup seperti biasa. Masuk ke folder `backend` dan jalankan `conda create`, `conda activate`, dan `pip install -r requirements.txt`. Apabila ingin menambahkan package baru, jangan lupa untuk memperbarui `requirements.txt` dengan `pip freeze | Out-File -FilePath requirements.txt -Encoding utf8`.
+## Key Features
 
-2. Frontend (React & Vite): Masuk ke folder `frontend` dan jalankan `npm install` untuk menginstal semua dependensi React.
+* **Health Record Monitoring**: Aggregates employee medical claims and identifies the most prevalent diseases.
+* **Environmental Data Integration**: Automatically updates weather conditions and air quality indexes (AQI) based on work locations.
+* **Early Warning System**: Calculates safety risk status (`Safe`, `Caution`, `Danger`) for each office/work location based on temperature thresholds and AQI limits.
+* **Dashboard Analytics**: Shows interactive charts, top disease classifications, and division-level statistics.
+* **Secure Access**: Protected routes and actions via JWT authentication (Sign Up, Login, and Session Refresh).
 
-### Jalankan Saat Pengembangan (Development)
-Untuk pengembangan sehari-hari, Anda akan menjalankan dua perintah di dua terminal terpisah.
+---
 
-1. Terminal 1 (Backend): Masuk ke folder `backend` dan aktifkan environment Flask Anda. Jalankan server Flask:
-    ```
-    python run.py
-    ```
-    Server ini akan berjalan di `http://127.0.0.1:5000` dan akan melayani API Anda.
+## Project Structure
 
-2. Terminal 2 (Frontend): Masuk ke folder `frontend` dan jalankan development server Vite:
-    ```
-    npm run dev
-    ```
-    Server ini akan berjalan di `http://127.0.0.1:5173` (atau port default Vite lainnya). Buka alamat ini untuk melihat aplikasi React Anda.
-
-    Catatan: Dalam mode pengembangan, Anda akan mengakses `http://127.0.0.1:5173` untuk melihat tampilan web Anda, bukan `http://127.0.0.1:5000`. Server Vite akan mengelola seluruh tampilan frontend, dan Anda bisa membuat panggilan API ke server Flask (port 5000) dari kode React Anda.
-
-### Persiapan untuk Produksi (Production)
-Saat siap untuk deployment, Anda perlu membuat versi final dari kode frontend yang sudah dioptimasi.
-
-Di folder `frontend`, jalankan:
+The project is structured as a decoupled monorepo:
 
 ```
-npm run build
+Early-Warning-Medical-Project/
+├── Data/                       # Raw excel data files for reference
+├── Data Science/               # Jupyter Notebooks for exploratory data analysis (EDA)
+└── project/
+    ├── backend/                # Flask REST API
+    │   ├── app/                # Main application logic (Models, Routes, Background tasks)
+    │   ├── migrations/         # Alembic database schema migrations
+    │   ├── .venv/              # Python virtual environment (if created locally)
+    │   └── run.py              # Backend entry point
+    └── frontend/               # React + Vite + TypeScript web client
+        ├── src/                # React source code (Components, Pages, Services, Contexts)
+        └── package.json        # Frontend scripts and dependencies
 ```
-Penting: Anda harus mengonfigurasi `vite.config.ts` agar hasil kompilasi (biasanya di folder dist) ditempatkan di `../backend/app/static/dist/`. Dengan begitu, Flask dapat menyajikannya sebagai aset statis.
 
-Contoh `vite.config.ts`:
-```typescript
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+---
 
-export default defineConfig({
-  plugins: [react()],
-  build: {
-    outDir: '../backend/app/static/dist',
-    emptyOutDir: true,
-  }
-})
+## Setup & Installation
+
+### Prerequisites
+* **Python** (version 3.10 to 3.12 recommended)
+* **Node.js** (LTS version)
+* **PostgreSQL 16+** running locally (Default port `5432`)
+
+### 1. Database Configuration
+1. Make sure your local PostgreSQL service is running.
+2. Create an empty database named `early_warning_medical`.
+3. In the `project/backend` directory, create a `.env` file with the following variables (adjust user/password to match your local setup):
+   ```env
+   SECRET_KEY=your-flask-secret-key
+   DATABASE_URL=postgresql://postgres:admin123@localhost/early_warning_medical
+   JWT_SECRET_KEY=your-jwt-secret-key
+   ```
+
+### 2. Backend Setup
+1. Open a terminal and navigate to `project/backend`:
+   ```bash
+   cd project/backend
+   ```
+2. Create and activate a Python virtual environment:
+   ```bash
+   python -m venv .venv
+   # On Windows (PowerShell):
+   .venv\Scripts\activate
+   # On macOS/Linux:
+   source .venv/bin/activate
+   ```
+3. Install dependencies:
+   ```bash
+   pip install -r requirements_flexible.txt
+   ```
+4. Run database migrations to build the tables:
+   ```bash
+   flask db upgrade
+   ```
+5. Seed the database with initial employee and medical claim history:
+   ```bash
+   flask seed
+   ```
+
+### 3. Frontend Setup
+1. Open a second terminal and navigate to `project/frontend`:
+   ```bash
+   cd project/frontend
+   ```
+2. Install node packages:
+   ```bash
+   npm install
+   ```
+
+---
+
+## Running the Application
+
+For daily local development, run the backend and frontend in separate terminals:
+
+### Terminal 1: Backend
+```bash
+cd project/backend
+.venv\Scripts\activate   # (or activate on macOS/Linux)
+python run.py
 ```
-### Integrasi Final
-Setelah Anda menjalankan `npm run build`, Anda bisa memodifikasi `backend/app/templates/index.html` agar me-load aset dari folder `static/dist/`.
+* The Flask API server will start on **`http://127.0.0.1:5000`**.
 
-```html
-<script type="module" src="{{ url_for('static', filename='dist/index.js') }}"></script>
-<link rel="stylesheet" href="{{ url_for('static', filename='dist/index.css') }}">
+### Terminal 2: Frontend
+```bash
+cd project/frontend
+npm run dev
 ```
-Dengan alur kerja ini, Flask dan React bisa bekerja sama dengan efisien, di mana Flask menyediakan data dan React mengelola tampilan dan interaktivitasnya.
+* The React-Vite web client will run on **`http://localhost:5173`**.
+
+---
+
+## Usage Guide
+
+1. Open your browser and navigate to **`http://localhost:5173`**.
+2. Since the database is freshly seeded and has no active users, click on **Register** to sign up for a new account.
+3. Log in with your registered credentials.
+4. Explore the **Dashboard** for disease distributions, the **Early Warning** section to view location statuses based on climate, and the **Report** section to add new medical records.
